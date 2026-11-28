@@ -49,6 +49,8 @@ export async function POST(req: NextRequest) {
     const minViews: number = typeof body.minViews === 'number' ? body.minViews : 20_000;
     const minFollowers: number = typeof body.minFollowers === 'number' ? body.minFollowers : 1_000;
     const minFollowerRatio: number = typeof body.minFollowerRatio === 'number' ? body.minFollowerRatio : 3;
+    const publishedAfterDays = typeof body.publishedAfterDays === 'number' && Number.isFinite(body.publishedAfterDays)
+      ? Math.max(0, Math.floor(body.publishedAfterDays)) : 6;
     const forceRefresh: boolean = !!body.forceRefresh;
 
     const candidates: OutlierCandidate[] = [];
@@ -84,7 +86,8 @@ export async function POST(req: NextRequest) {
             maxResults: 25, // up from 15
             minViews,
             minSubscribers: minFollowers,
-            minFollowerRatio
+            minFollowerRatio,
+            publishedAfterDays
           }).catch((err: any) => {
             console.error(`YouTube error for "${kw}":`, err.message);
             return [];
@@ -99,7 +102,8 @@ export async function POST(req: NextRequest) {
             searchLimit: 40, // fetch more raw results so filters have more to work with
             minViews,
             minFollowers,
-            minFollowerRatio
+            minFollowerRatio,
+            publishedAfterDays
           }).catch((err: any) => {
             console.error(`Instagram error for "${kw}":`, err.message);
             return [];

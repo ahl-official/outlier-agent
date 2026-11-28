@@ -61,6 +61,7 @@ export interface InstagramSearchOptions {
   minViews?: number;
   minFollowers?: number;
   maxAgeHours?: number; // default 48 hours
+  publishedAfterDays?: number;
   minFollowerRatio?: number; // default 3x reach
 }
 
@@ -69,7 +70,8 @@ export interface InstagramSearchOptions {
  */
 export async function getInstagramCreatorProfilesBatch(
   usernames: string[],
-  token: string
+  token: string,
+  timeoutSeconds = 35
 ): Promise<Map<string, InstagramProfileCacheEntry>> {
   const result = new Map<string, InstagramProfileCacheEntry>();
   const toFetch: string[] = [];
@@ -97,16 +99,16 @@ export async function getInstagramCreatorProfilesBatch(
     chunks.push(toFetch.slice(i, i + CHUNK_SIZE));
   }
 
-  const runUrl = `${APIFY_BASE}/acts/${PROFILE_ACTOR}/run-sync-get-dataset-items?token=${token}&timeout=35`;
+  const runUrl = `${APIFY_BASE}/acts/${PROFILE_ACTOR}/run-sync-get-dataset-items?timeout=${timeoutSeconds}`;
 
   await Promise.all(
     chunks.map(async (chunk) => {
       try {
         const response = await fetch(runUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ usernames: chunk }),
-          signal: AbortSignal.timeout(36000)
+          signal: AbortSignal.timeout((timeoutSeconds + 1) * 1000)
         });
 
         if (response.ok) {
@@ -381,6 +383,13 @@ export async function searchInstagramOutliers(options: InstagramSearchOptions): 
     return list;
   };
 
+  if (typeof options.publishedAfterDays === 'number') {
+    const days = options.publishedAfterDays;
+    if (days <= 0) return buildCandidatesForWindow(0, 'evergreen');
+    const tag = days <= 2 ? '48h' : days <= 4 ? '4d' : '6d';
+    return buildCandidatesForWindow(days * 24, tag);
+  }
+
   // Cascading time window logic:
   // 1. Strictly try 48 hours first
   const candidates48h = buildCandidatesForWindow(48, '48h');
@@ -452,9 +461,11 @@ export async function getInstagramReelByUrl(rawUrl: string): Promise<OutlierCand
   const caption = item.caption || item.text || '';
   const code = item.shortCode || extractInstagramShortcode(cleanUrl) || 'reel';
   const profilesMap = item.ownerUsername
-    ? await getInstagramCreatorProfilesBatch([item.ownerUsername], token)
+    ? await getInstagramCreatorProfilesBatch([item.ownerUsername], token, 10)
     : new Map<string, InstagramProfileCacheEntry>();
-  const profile = item.ownerUsername ? profilesMap.get(item.ownerUsername.toLowerCase()) : undefined;
+  const profile = item.ownerUsername
+    ? profilesMap.get(item.ownerUsername.toLowerCase())
+    : undefined;
   const followerCount = profile?.followersCount ?? 0;
 
   const baseline = instagramBaseline(profile, code, followerCount, playCount);

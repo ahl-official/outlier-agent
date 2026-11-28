@@ -1,12 +1,118 @@
 # Outlier Agent progress
 
+## 2026-11-28 — Prepared tracked project updates for commit and push
+
+- User requested a commit and push. Remote `origin/main` remained at `757ac18`, matching local main. Selected the tracked project updates: configurable radar days and custom filters, restored Deep Dive summary UI, pending analysis performance changes, `.vercel/` ignore rule, and this progress log. Separate untracked portfolio files under `output/` and `scripts/create-project-portfolio.py` are excluded.
+- Validation: previous full TypeScript check passed for the radar changes; `git diff --check` passed. Commit and push result will be recorded after Git returns; no deployment requested in this turn.
+## 2026-11-28 — Completed configurable radar day range and custom thresholds
+
+- Superseded the earlier three-day cap after the user clarified they want videos from any chosen number of days. Radar now sends an editable `Posted within` day count (default six); zero requests any date. The API passes the value to both YouTube and Instagram searches. YouTube applies the selected published-after date; Instagram filters returned reels to the selected age. The earlier mistaken YouTube 2/4/3 fallback was restored to 2/4/6 for callers without a chosen range.
+- Added Custom options and numeric inputs for minimum Views, Followers, and Reach. The same values drive both server searches and client result filtering. Reset Filters restores six days and the original 20,000 views, 1,000 followers, and 3x reach defaults. Updated empty-result and evergreen wording.
+- Improved filter type size and weight and styled the new inputs. Affected files: `src/app/page.tsx`, `src/app/globals.css`, `src/app/api/radar/route.ts`, `src/providers/instagram.ts`, `src/providers/youtube.ts`, and this log.
+- Validation: source diff check passed; TypeScript check passed (`tsc --noEmit --incremental false`). No live paid scan or browser visual verification. No commit, push, or deployment requested or performed.
+## 2026-11-28 — Lowered maximum fresh radar search window
+
+- User pointed out the app still reported a six-day window. Confirmed Instagram and YouTube both cascade from 48 hours to four days to six days, while the empty-results toast also claimed six days.
+- Changed Instagram/YouTube fresh-search fallback to stop at three days before showing the existing evergreen all-time fallback. Updated the YouTube search documentation and the empty-results toast to say three days and suggest lowering view/follower thresholds.
+- Implemented in `src/providers/instagram.ts`, `src/providers/youtube.ts`, and `src/app/page.tsx`. Other previously uncommitted edits were preserved. No test run, deployment, commit, or push performed yet.
+
+
 This is the ongoing project log. Update it for every project task. Entries distinguish completed implementation, verification, and pending work. Dates use the user's Asia/Calcutta timezone.
+
+## 2026-11-21 — Deployed restored AI summaries to production
+
+- Completed the authorized isolated UI deployment: `dpl_G3PySKJdjHN3TJbF9q1fEupiDDC9`, `https://outlier-agent-5lffetqga-ahl8.vercel.app`. Vercel inspection confirmed READY. Cloud build logs confirmed successful compilation, type checking, and static page generation, resolving the prior local full-project memory validation limitation for the deployed snapshot.
+- Explicitly assigned `outlier-agent-omega.vercel.app` to this deployment after the CLI initially assigned only its default project alias. The alias command succeeded and inspection of the user's URL resolved to the new READY deployment.
+- Unauthenticated homepage requests redirect to Vercel login. Detected this while checking live assets; no successful public asset or tracker validation is claimed for this task. The initial HTTP 200 was the login page, not the app. Stopped polling once the access restriction was identified. Vercel CLI 59.10.0 authenticated curl attempts also failed because it forwarded its global-config option to curl. Access/protection settings were left unchanged; user may need the authorized new AHL account to test.
+- User can test the winning-element, outlier verdict, adaptation, and takeaway cards above the images at the existing URL. Their browser interaction and exact runtime presentation remain unverified. No new paid analysis was run.
+- Affected tracked file for this deployment task: this log. Deployment source was the isolated snapshot of `757ac18` plus only the prior summary component/CSS changes; unrelated backend edits were preserved locally. No Git commit or push was requested or performed. Documentation diff check passed.
+## 2026-11-21 — Deploying restored summary UI for user testing
+
+- User explicitly requested deployment. Created an ignored isolated source snapshot from current production Git commit `757ac18` and copied only the restored evidence component and CSS into it. Existing uncommitted backend changes, secrets, login files, and portfolio outputs were excluded from the deployment source. A copy of the progress log was included.
+- Uploaded to confirmed destination `ahl8/outlier-agent` with Production settings. Created deployment `dpl_G3PySKJdjHN3TJbF9q1fEupiDDC9` at `outlier-agent-5lffetqga-ahl8.vercel.app`. Upload succeeded; build/alias verification is pending and readiness is not yet claimed.
+- Next: verify build status, production alias, homepage assets containing the restored UI, and read-only tracker access. No Git commit or push requested or performed.
+## 2026-11-21 — Restored AI summary cards above Deep Dive images
+
+- Request: restore the earlier winning-element description and supporting AI verdict above the images, while keeping the separate six findings to one sentence each. Corrected the previous interpretation that the request concerned only the six findings below the images.
+- Reviewed the pre-evidence-layout UI in commit `55ad3ca`. Restored The Winning Element (headline plus its existing concise finding), The One Thing That Makes This an Outlier, How We Adapt This, and Expert Takeaway within the evidence component, before the images. These reuse saved AI fields; the dedicated outlier verdict is preferred over the audit's first-finding fallback. No additional inference request or generated metrics added.
+- Cards render only for current-version reports with verified AI-analysis status and available field content. Unavailable and legacy reports retain their evidence limitations without displaying old creative claims. The existing six-findings panel and its sentence constraints are unchanged. Existing saved reports with these fields can display the cards immediately after the UI is deployed, without reanalysis.
+- Changed files: `src/app/components/AnalysisEvidence.tsx`, `src/app/globals.css`, and this log. Responsive supporting cards stack on narrow layouts. Ignored scratch configuration was used for isolated validation.
+- Validation: React server-render smoke checks passed for all four sections and preferred verdict content; unavailable reports hide the summary. Isolated TypeScript check of the changed component and its imports passed. Full-project TypeScript check exhausted local process memory twice, including an attempt with a larger heap, so full-project validation is not claimed. Diff check passed. Browser visual verification and a production deployment were not performed.
+- No commit, push, or deployment requested or performed for this change; existing unrelated local changes were preserved.
+## 2026-11-21 — Investigated apparently shortened Deep Dive report
+
+- Request: explain why the screenshot shows only metrics and video samples instead of the earlier full AI analysis.
+- Read-only registry inspection identified reel `DdMfGhAuQCH` matching the screenshot title and creator. Its saved `/reel/` report at 12:54:25 UTC contains Gemini video analysis: all six concise findings, text/visual/audio hook fields, an outlier verdict, adaptation, and closing lesson. The earlier `/p/` registry entry at 12:53:40 UTC lacks six-reason analysis; these remain separate saved records. No report was overwritten or regenerated.
+- Verified source and deployed commit `757ac18` place `AnalysisEvidence` (the panel visible in the screenshot) above the conditional six-findings panel, followed by content/hook details. The screenshot stops within the sample images, before the written findings. Its visible visual-review button also corresponds to the presence of six-reason analysis in the component logic. Browser scrolling/rendering was not directly tested.
+- Explained that one-sentence findings were an earlier user-requested simplification for CEO review. This report provides no evidence of an AI quota failure: its saved analysis names Gemini and contains six findings. The code still renders additional written sections below the images; the screenshot alone does not establish that they are absent.
+- Affected file: this progress log only. No application changes, paid API call, external mutation, commit, push, or deployment. Documentation diff check passed.
+## 2026-11-20 — Completed environment restoration and verified new deployment
+
+- Restored all 11 custom variables to `ahl8/outlier-agent`: 11 Production assignments and four Preview assignments. Verified destination names, secret/config types, and targets through Vercel. Development variables were not added because the source listed none.
+- Redeployed existing Git main commit `757ac18`, not the uncommitted local application changes. New deployment `dpl_AovHkGP5gA7RDF3sFCV5bT8MdJ2t` (`outlier-agent-mmyzqmxkt-ahl8.vercel.app`) reached READY; verified `outlier-agent-omega.vercel.app` aliases this deployment. Initial CLI polling lost connection, but subsequent inspection and build logs confirmed successful deployment.
+- Verified the public homepage HTTP 200; tracker HTTP 200 with `success: true` and 17 existing records; board HTTP 200 with zero items. A separate read-only Supabase count using the replacement credentials returned HTTP 200 and zero board rows, confirming that zero matches the database rather than assuming the board endpoint proves connectivity.
+- Limits: nine sensitive values were restored from local copies rather than exported from the old project, so equality to hidden remote originals remains unverified. No paid scraper or AI inference test was performed; provider balance/quota and successful reel analysis remain unverified. Moving Vercel accounts does not itself change provider quotas or application CPU usage.
+- Task files: `.gitignore` now excludes `.vercel/`; this log records the migration. Private exports, migration helper, and separate login are ignored. Existing local application changes and untracked portfolio files were preserved. Documentation diff check passed. No Git commit or push was requested or performed.
+## 2026-11-20 — Restoring variables to new AHL Vercel project
+
+- User completed device authorization. Verified the new CLI identity and team `ahl8` (AHL); confirmed `outlier-agent-omega.vercel.app` resolves to that team's `outlier-agent` Production project. It initially had zero environment variables.
+- Started restoring the 11 custom variables with the original target assignments (11 Production, four Preview). Two exported configuration values are reused; nine sensitive values come from local replacements because Vercel blocked remote secret export. Exact equality to withheld source secrets remains unverified.
+- Added `.vercel/` to `.gitignore` to protect the separate account login. The migration helper lives under ignored `scratch/` and reads secrets privately, passing them over stdin without printing values.
+- Validation in progress: finish environment writes, verify destination assignments, redeploy the existing production deployment, and check read-only application endpoints. No application code, commit, or push in this migration task.
+## 2026-11-20 — Identified new Vercel destination; awaiting account login
+
+- User identified `https://outlier-agent-omega.vercel.app/` as the migration destination. Inspecting it under the old team failed because that team cannot access the deployment; the current login still lists only the old team.
+- Started a separate Vercel device login using the ignored `.vercel/migration-auth` directory, preserving the existing CLI login. Requested user authentication with the account owning the new deployment. No authentication token or device code is recorded here.
+- Migration remains pending authentication: destination project identity, environment writes, and redeployment have not been verified or performed. Existing private exports and local replacement credentials remain available. No application changes, commit, or push.
+## 2026-11-20 — Prepared Vercel environment migration
+
+- Request: migrate environment variables from the paused Vercel account to the user's new account/deployment.
+- Verified the authenticated CLI user is `ai-3615` and can access only the old team `ai-americanhairs-projects`. The old `outlier-agent` project remains readable and lists 11 custom variables: 11 Production and four Preview assignments.
+- Pulled Production and Preview exports into git-ignored `.env.vercel-migration.production.local` and `.env.vercel-migration.preview.local`. Vercel withheld nine Production and two Preview sensitive values, writing placeholders. These exports alone cannot restore the app.
+- Verified local replacements exist for the nine sensitive variable names, including a structurally valid ignored `service account.json`. Exact equality to the old remote secrets cannot be verified through the export. No secret values were printed or documented.
+- Remaining: user must identify the new project/deployment and provide authenticated access to its account before destination variables can be written. Preserve environment scopes, exclude Vercel-generated variables, and verify a new deployment after transfer. No destination settings, source secrets, application code, deployment, commit, or push changed.
+## 2026-11-17 — Diagnosed Deep Dive failure for reel DOk4_WiEj52
+
+- Read the saved registry report from 4:15 PM IST. The candidate had no direct video URL or thumbnail and zero duration. Its audit recorded `download_unavailable`, `video_unavailable`, and `insufficient_samples`, with zero extracted frames and no verdict. These are media retrieval failures for this report. The raw scraper response was not saved, so the upstream reason is unknown.
+- Confirmed the reel lookup strips Instagram tracking parameters. Instagram could not be loaded in the web check, so public availability was not verified. No new scrape, analysis, code change, commit, push, or deployment.
+
+## 2026-11-13 — Diagnosed unavailable verdicts in production
+
+- Checked sanitized Vercel production logs for the Deep Dive route over the preceding two hours. Repeated Gemini HTTP 429 rate or quota failures were followed by OpenRouter HTTP 402 credit or spending-limit failures. With both providers rejecting requests, the app could not generate a verdict.
+- The logs did not establish which Gemini quota was hit or whether OpenRouter's balance or key spending cap caused the 402. This was a read-only diagnosis. No code, provider settings, or deployment changed.
+
+## 2026-11-13 — Removed Quick Deep Dive and reviewed faster media sources
+
+- Removed the experimental browser and server deadlines, the 10-second reel actor cutoff, and the separate Full Deep Dive button. Restored normal analysis in the dashboard and breakdown route, retaining the previous cache, creator lookup, and provider fallback improvements.
+- TypeScript and diff checks passed. Reviewed prefetching, direct video input, and a dedicated public reel resolver as alternatives. No provider was benchmarked or added. No commit, push, or deployment.
+
+## 2026-11-13 — Checked the actual Quick Deep Dive output
+
+- Ran the local Quick Deep Dive route uncached on reel `DaAg5wTRzoX`, with shared storage disabled. It returned HTTP 504 after 11.03 seconds at the quick reel lookup cutoff and displayed the Full Deep Dive option. No findings were returned. This verifies the timeout response on one real reel, not a successful quick analysis.
+- No application source change, commit, push, or deployment. The diagnostic script is in ignored `scratch/`.
+
+## 2026-11-13 — Limited the quick Deep Dive wait to 30 seconds
+
+- The normal dashboard request now has a 30-second browser deadline and a 28-second server response deadline. Quick Instagram lookups cap the Apify actor at 10 seconds and use cached creator stats when available. Completed reports can return from cache, and quick requests only return an analysis when all six findings are available.
+- Added a Full Deep Dive button for a longer retry. A response deadline limits the user's wait and does not guarantee findings for every reel or cancel every in-flight provider operation.
+- TypeScript, 21 breakdown tests, and diff checks passed. The quick path was not benchmarked with live providers. Changes are local and have not been committed, pushed, or deployed.
+
+## 2026-11-13 — Measured an uncached Deep Dive on a tracker reel
+
+- Timed the latest Instagram entry available in the Outliers Tracker, `DaAg5wTRzoX`, with the local code and real providers. Reel lookup and creator enrichment took 72.7 seconds. Media processing and analysis took 60.3 seconds. Total elapsed time was 133.0 seconds.
+- Gemini Flash-Lite returned six findings from video with no reported diagnostics. The timing script in ignored `scratch/` bypassed the report cache and made no tracker or saved-report writes. This single result is not a production benchmark or a measured before-and-after comparison. No commit, push, or deployment.
+
+## 2026-11-13 — Shortened first-time Deep Dive waits
+
+- Direct Instagram reel analysis now caps optional creator-profile enrichment at 10 seconds. If the profile is unavailable, the existing missing-data baseline applies. The reel actor retains its 120-second recovery window.
+- Deep Dive can reuse reel metadata with a media URL from the last 15 minutes, while explicit retries refresh it. A timed-out Gemini request switches directly to OpenRouter when configured. Registry and format-label writes now run concurrently.
+- All 21 breakdown tests, TypeScript, and diff checks passed. No live timing benchmark, commit, push, or deployment was performed.
 
 ## 2026-11-13 — Give Instagram reel lookups time to recover
 
 - Increased the direct Apify reel actor limit from 60 to 120 seconds, with a 130-second HTTP deadline. Recognized timeout failures return a clear retry message and HTTP 504. No automatic paid retry is started.
 - Deep Dive budgets its AI wait against elapsed request time. The prior local change to reuse completed reports and refresh reel details on explicit retry is included in this working tree.
-- All 21 breakdown tests, TypeScript, and diff checks passed. Changes are local. No live scrape, commit, push, or deployment was performed.
+- All 21 breakdown tests, TypeScript, and diff checks passed. Commit `757ac18` was pushed successfully to `origin/main`. Live scraping and deployment were not verified.
 
 ## 2026-11-13 — Reused recent Deep Dive reports
 

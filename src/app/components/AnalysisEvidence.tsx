@@ -17,6 +17,12 @@ export default function AnalysisEvidence({ analysis, onPreview, onRetry }: Props
   const samples = actualVideoFrames(images);
   const analyzed = current && audit?.status === 'ai_analyzed';
   const watchedVideo = analyzed && audit?.evidenceSource === 'video';
+  const findings = analysis.sixReasonsAnalysis;
+  const winningElement = audit?.winningElement?.trim() || findings?.sixReasons[0]?.heading?.trim();
+  const winningDescription = findings?.sixReasons[0]?.paragraph?.trim();
+  const verdict = findings?.outlierVerdict?.trim() || audit?.theOneOutlierThing?.trim();
+  const adaptation = findings?.creativeAdaptation?.trim();
+  const takeaway = audit?.rawInsights?.trim() || findings?.closingLesson?.trim();
   const title = !current ? 'This report needs a fresh analysis' : watchedVideo ? 'AI analyzed the video' : analyzed ? 'AI analyzed sampled video frames' : 'Video analysis unavailable';
 
   return (
@@ -26,6 +32,29 @@ export default function AnalysisEvidence({ analysis, onPreview, onRetry }: Props
         ? 'This older report does not identify its image sources. Run analysis again to get a verified evidence status.'
         : audit?.limitation || 'The video could not be inspected. No visual or audio findings are available.'}</p>
       {analyzed && audit?.agentModel && <p className="analysis-evidence-model">{audit.agentModel}</p>}
+      {analyzed && (
+        <div className="analysis-evidence-summary">
+          {winningElement && (
+            <div className="analysis-summary-card analysis-summary-winning">
+              <h4>🎯 The Winning Element</h4>
+              <p className="analysis-summary-headline">{winningElement}</p>
+              {winningDescription && winningDescription !== winningElement && <p>{winningDescription}</p>}
+            </div>
+          )}
+          {verdict && (
+            <div className="analysis-summary-card analysis-summary-verdict">
+              <h4>⚡ The One Thing That Makes This an Outlier</h4>
+              <p>{verdict}</p>
+            </div>
+          )}
+          {(adaptation || takeaway) && (
+            <div className="analysis-summary-strategy">
+              {adaptation && <div className="analysis-summary-card"><h4>💡 How We Adapt This</h4><p>{adaptation}</p></div>}
+              {takeaway && <div className="analysis-summary-card"><h4>Expert Takeaway</h4><p>{takeaway}</p></div>}
+            </div>
+          )}
+        </div>
+      )}
       {!!audit?.diagnostics?.length && (
         <details>
           <summary>Analysis attempts and errors</summary>

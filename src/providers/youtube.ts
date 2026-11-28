@@ -366,11 +366,12 @@ async function searchYouTubeOutliersForDays(
 
 /**
  * Searches YouTube for recent niche videos and returns outlier-scored candidates.
- * Cascades strictly from 48 hours -> 4 days -> 6 days if 0 matches are produced.
+ * Searches the chosen number of days, or all time when the value is zero.
  */
 export async function searchYouTubeOutliers(options: YouTubeSearchOptions): Promise<OutlierCandidate[]> {
   // If specific days given (and not default), run that directly
-  if (options.publishedAfterDays && options.publishedAfterDays !== 2) {
+  if (typeof options.publishedAfterDays === 'number') {
+    if (options.publishedAfterDays <= 0) return searchYouTubeOutliersForDays(options, 0, 'evergreen');
     const tag = options.publishedAfterDays <= 2 ? '48h' : options.publishedAfterDays <= 4 ? '4d' : '6d';
     return searchYouTubeOutliersForDays(options, options.publishedAfterDays, tag as any);
   }
@@ -392,7 +393,7 @@ export async function searchYouTubeOutliers(options: YouTubeSearchOptions): Prom
     console.warn(`[YouTube] 4-day fallback warning: ${err.message}`);
   }
 
-  // Step 3: If 4 days produces 0 matches, fall back to 6 days back (144 hours)
+  // Step 3: If four days produces no matches, extend to six days.
   try {
     const candidates6d = await searchYouTubeOutliersForDays(options, 6, '6d');
     if (candidates6d.length > 0) {

@@ -257,6 +257,10 @@ export default function HomePage() {
   const [minViews, setMinViews] = useState<number>(20_000); // 20k+ default
   const [minFollowers, setMinFollowers] = useState<number>(1_000); // >1k default
   const [minFollowerRatio, setMinFollowerRatio] = useState<number>(3); // Default >= 3x reach (views > 3x followers)
+  const [publishedAfterDays, setPublishedAfterDays] = useState<number>(6);
+  const [customMinViews, setCustomMinViews] = useState(false);
+  const [customMinFollowers, setCustomMinFollowers] = useState(false);
+  const [customReach, setCustomReach] = useState(false);
   const [radarCandidates, setRadarCandidates] = useState<OutlierCandidate[]>([]);
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [scanMessage, setScanMessage] = useState<string>('');
@@ -899,6 +903,7 @@ export default function HomePage() {
           minViews,
           minFollowers,
           minFollowerRatio,
+          publishedAfterDays,
           forceRefresh: true
         })
       });
@@ -916,7 +921,7 @@ export default function HomePage() {
         if (found.length > 0) {
           showToast(`Discovered ${found.length} ranked videos for "${kw}"! 🔥`);
         } else {
-          showToast(`0 outliers found for "${kw}" in last 6 days. Try lowering filters.`);
+          showToast(`0 outliers found for "${kw}" ${publishedAfterDays > 0 ? `in the last ${publishedAfterDays} days` : 'at any time'}. Try lowering the view or follower filters.`);
         }
       } else {
         showToast(data.error || 'Failed to scan radar');
@@ -1574,8 +1579,8 @@ export default function HomePage() {
                   </select>
 
                   <select
-                    value={minViews}
-                    onChange={(e: any) => setMinViews(Number(e.target.value))}
+                    value={customMinViews ? 'custom' : minViews}
+                    onChange={(e) => { setCustomMinViews(e.target.value === 'custom'); if (e.target.value !== 'custom') setMinViews(Number(e.target.value)); }}
                     className="radar-filter-select"
                     style={{
                       flex: '1 1 170px',
@@ -1596,11 +1601,13 @@ export default function HomePage() {
                     <option value="500000">Views: 5 Lakhs+ (0.5M)</option>
                     <option value="1000000">Views: 10 Lakhs+ (1M+)</option>
                     <option value="0">Views: Any Views</option>
+                    <option value="custom">Views: Custom…</option>
                   </select>
+                  {customMinViews && <input aria-label="Custom minimum views" className="radar-filter-input" type="number" min="0" step="1" value={minViews} onChange={(e) => setMinViews(Math.max(0, Number(e.target.value) || 0))} />}
 
                   <select
-                    value={minFollowers}
-                    onChange={(e: any) => setMinFollowers(Number(e.target.value))}
+                    value={customMinFollowers ? 'custom' : minFollowers}
+                    onChange={(e) => { setCustomMinFollowers(e.target.value === 'custom'); if (e.target.value !== 'custom') setMinFollowers(Number(e.target.value)); }}
                     className="radar-filter-select"
                     style={{
                       flex: '1 1 170px',
@@ -1621,11 +1628,13 @@ export default function HomePage() {
                     <option value="50000">Followers: &gt; 50k+</option>
                     <option value="100000">Followers: &gt; 100k+ (1 Lakh+)</option>
                     <option value="0">Followers: Any Size</option>
+                    <option value="custom">Followers: Custom…</option>
                   </select>
+                  {customMinFollowers && <input aria-label="Custom minimum followers" className="radar-filter-input" type="number" min="0" step="1" value={minFollowers} onChange={(e) => setMinFollowers(Math.max(0, Number(e.target.value) || 0))} />}
 
                   <select
-                    value={minFollowerRatio}
-                    onChange={(e: any) => setMinFollowerRatio(Number(e.target.value))}
+                    value={customReach ? 'custom' : minFollowerRatio}
+                    onChange={(e) => { setCustomReach(e.target.value === 'custom'); if (e.target.value !== 'custom') setMinFollowerRatio(Number(e.target.value)); }}
                     className="radar-filter-select"
                     style={{
                       flex: '1 1 200px',
@@ -1646,17 +1655,25 @@ export default function HomePage() {
                     <option value="10">Reach: ⚡ Min 10x+ Followers</option>
                     <option value="1">Reach: Min 1.0x+ Followers</option>
                     <option value="0">Reach: All (Include Below Followers)</option>
+                    <option value="custom">Reach: Custom…</option>
                   </select>
+                  {customReach && <input aria-label="Custom minimum reach multiplier" className="radar-filter-input" type="number" min="0" step="0.1" value={minFollowerRatio} onChange={(e) => setMinFollowerRatio(Math.max(0, Number(e.target.value) || 0))} />}
 
-                  {(minFollowerRatio > 0 || minViews !== 20000 || minFollowers !== 1000 || minMultiplier > 0 || selectedPlatform !== 'all') && (
+                  <label className="radar-days-filter">Posted within <input aria-label="Days since posting; zero means any date" type="number" min="0" step="1" value={publishedAfterDays} onChange={(e) => setPublishedAfterDays(Math.max(0, Math.floor(Number(e.target.value) || 0)))} /> days <span>(0 = any date)</span></label>
+
+                  {(publishedAfterDays !== 6 || customMinViews || customMinFollowers || customReach || minFollowerRatio !== 3 || minViews !== 20000 || minFollowers !== 1000 || minMultiplier > 0 || selectedPlatform !== 'all') && (
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedPlatform('all');
                         setMinMultiplier(0);
-                        setMinViews(0);
-                        setMinFollowers(0);
-                        setMinFollowerRatio(0);
+                        setMinViews(20000);
+                        setMinFollowers(1000);
+                        setMinFollowerRatio(3);
+                        setPublishedAfterDays(6);
+                        setCustomMinViews(false);
+                        setCustomMinFollowers(false);
+                        setCustomReach(false);
                       }}
                       style={{
                         background: 'transparent',
@@ -1752,7 +1769,7 @@ export default function HomePage() {
                           color: '#000',
                           letterSpacing: '0.04em'
                         }}
-                        title={c.timeWindow === 'evergreen' ? 'No fresh match in 6 days — best all-time match for this keyword' : undefined}
+                        title={c.timeWindow === 'evergreen' ? 'Best all-time match for this keyword' : undefined}
                         >
                           {c.timeWindow === '48h' ? '⚡ 48h' : c.timeWindow === '4d' ? '⏳ 4d' : c.timeWindow === '6d' ? '⏳ 6d' : '📦 Evergreen'}
                         </span>

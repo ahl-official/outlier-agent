@@ -162,7 +162,9 @@ Evidence instructions are supplied with the attached media. Music metadata alone
       await prepared?.cleanup();
       return parsedResponseToAnalysis(parsed, `Gemini (${model})${hasVideo ? ' + video' : ' + sampled frames only'}`, hasVideo);
     } catch (err: any) {
-      recordDiagnostic(diagnostics, 'gemini', err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'timeout' : 'request_failed', 'Gemini request timed out, failed or returned invalid JSON.');
+      const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+      recordDiagnostic(diagnostics, 'gemini', timedOut ? 'timeout' : 'request_failed', 'Gemini request timed out, failed or returned invalid JSON.');
+      if (timedOut && process.env.OPENROUTER_API_KEY?.trim()) break;
     }
   }
   console.warn('[SixReasons] All Gemini models failed or returned nothing usable - trying OpenRouter fallback.');

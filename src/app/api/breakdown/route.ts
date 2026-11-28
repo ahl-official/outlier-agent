@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
 
     // 1. Check Master Video Registry for existing breakdown (0 tokens, 0 scraper calls!)
     const targetKey = url || candidateId;
+    let candidate: OutlierCandidate | null = null;
     if (targetKey && !forceRefresh) {
       const cachedEntry = await getCachedVideo(targetKey, 72); // 72-hour TTL
       if (
@@ -30,12 +31,13 @@ export async function POST(req: NextRequest) {
           fromCache: true
         });
       }
+      if (cachedEntry?.candidate.videoUrl && Date.now() - Date.parse(cachedEntry.cachedAt) < 15 * 60 * 1000) {
+        candidate = cachedEntry.candidate;
+      }
     }
 
-    let candidate: OutlierCandidate | null = null;
-
     // 2. Check radar cache or master registry
-    if (candidateId && !(forceRefresh && url)) {
+    if (!candidate && candidateId && !(forceRefresh && url)) {
       const cached = await getSavedRadarCache();
       const found = cached.find((c) => c.id === candidateId || c.url === candidateId);
       if (found) {
@@ -77,17 +79,15 @@ export async function POST(req: NextRequest) {
 
     // The six-reasons call also tagged Format x Editing Style - keep them for the Format Map
     const sixReasons = analysis.sixReasonsAnalysis;
-    if (sixReasons?.format && sixReasons.editingStyle) {
-      await saveFormatLabels(candidate, {
+    await Promise.all([
+      saveVideoToRegistry(candidate, analysis),
+      sixReasons?.format && sixReasons.editingStyle ? saveFormatLabels(candidate, {
         format: sixReasons.format,
         editingStyle: sixReasons.editingStyle,
         source: sixReasons.analyzedWithAudio ? 'video' : 'frames',
         taggedAt: new Date().toISOString()
-      });
-    }
-
-    // 5. Store in master registry so it never needs to be re-scraped
-    await saveVideoToRegistry(candidate, analysis);
+      }) : undefined
+    ]);
 
     return NextResponse.json({
       success: true,
