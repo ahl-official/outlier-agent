@@ -1,5 +1,22 @@
 # Outlier Agent progress
 
+## 2026-11-28 — Preparing PWA commit, push, and deployment
+
+- User authorized commit, push, and deployment of the PWA and logo to the new Vercel project. Confirmed local `main` matches `origin/main` at `7dbcb1f` before committing.
+- Staging only PWA source, icon assets, root layout, and this progress log. Unrelated portfolio output and generator remain excluded. Previous TypeScript check and current diff check passed. Commit, push, and deployment results will be recorded after completion.
+## 2026-11-28 — Built installable PWA and radar logo
+
+- Clarified that “PWD app” meant progressive web app. Added a web app manifest with standalone display, theme colors, and 192/512/maskable icons. Registered a service worker and added a network-first navigation fallback to a simple offline page. The service worker deliberately does not cache API responses or user reports.
+- Created a radar-plus-growth logo as source SVG and generated matching PNG icons with `scripts/generate-pwa-icons.py`. Added app metadata and icon links in the root layout.
+- Affected files: `src/app/layout.tsx`, `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `public/icon.svg`, `public/icons/`, `scripts/generate-pwa-icons.py`, and this progress log. Icon generation completed. TypeScript check passed (`tsc --noEmit --incremental false`). Browser installation and offline behavior are not yet verified. No commit, push, or deployment requested.
+## 2026-11-28 — Clarifying requested PWD app and logo
+
+- User requested a new “PWD app” and a related logo. This term could refer to a password manager or a Public Works Department app; those require different product designs. Asked which meaning is intended before creating an unrelated application.
+- Reviewed the workspace: this repository is the existing Outlier Agent Next.js application. No new app files or logo have been created, and no commit, push, or deployment was requested or performed. Next step is to build the clarified app and code-native logo once the meaning is known.
+## 2026-11-28 — Commit and push result
+
+- Created commit `7dbcb1f` (`feat(radar): add flexible date and custom filters`) containing the tracked updates and prior progress entry. Pushed `main` to `origin/main` successfully; local and remote refs both resolve to `7dbcb1f`.
+- The separate portfolio output and generator remain untracked. This follow-up log entry was written after the successful push and is local only; it can be included in a later authorized commit. Deployment status was not checked or changed in this task.
 ## 2026-11-28 — Prepared tracked project updates for commit and push
 
 - User requested a commit and push. Remote `origin/main` remained at `757ac18`, matching local main. Selected the tracked project updates: configurable radar days and custom filters, restored Deep Dive summary UI, pending analysis performance changes, `.vercel/` ignore rule, and this progress log. Separate untracked portfolio files under `output/` and `scripts/create-project-portfolio.py` are excluded.
