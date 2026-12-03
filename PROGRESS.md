@@ -1,5 +1,28 @@
 # Outlier Agent progress
 
+## 2026-12-03 — Preparing Instagram timeout fix for commit and deployment
+
+- User authorized commit, push, and production deployment of the increased Apify Instagram runtime. Remote main is at `acfb44d`; only the Instagram timeout fix and this progress log are staged for this task. Untracked portfolio files are excluded.
+- TypeScript check passed and `git diff --check` passed. Results of commit, push, and Vercel deployment will be recorded after completion.
+## 2026-12-03 — Raised Instagram search runtime after Apify timeouts
+
+- Set the Apify Instagram keyword actor timeout to 40 seconds and the app's HTTP abort to 42 seconds, so requests can finish crawls that previously hit the 18-second actor cap. Moved the Apify token from the URL query string into a Bearer authorization header.
+- Capped creator profile enrichment to a 10-second actor timeout when invoked by radar; this leaves some headroom under the radar route's 60-second maximum after the longer keyword scrape. When filters are Any, profile enrichment is already skipped.
+- Changed `src/providers/instagram.ts`. TypeScript validation passed (`tsc --noEmit --incremental false`). No production scan, commit, push, or deployment performed; the fix remains local until deployed.
+## 2026-12-03 — Diagnosed zero Instagram radar results
+
+- User reported zero results with filters set to Any. Read production Vercel `/api/radar` logs: repeated Instagram search requests returned HTTP 400 from Apify, with `run-failed` and status `TIMED-OUT`; YouTube success/info logs were separate.
+- Queried Apify metadata for five run IDs from the logs using the local token without printing it. All five requests authenticated successfully (HTTP 200) and all five actor runs had status `TIMED-OUT` after exactly 18 seconds. Actor status messages showed 36–78 of 65–81 pages crawled and zero failed page requests. This points to the actor's configured 18-second runtime cap, not an expired token or Views/Followers/Reach filters.
+- Instagram date filtering happens only after Apify returns candidate reels. Since timed-out runs return HTTP 400 and no dataset items to the app, relaxing result filters or choosing 365 days cannot recover them. The code's search actor URL sets `timeout=18`, while its client abort is 20 seconds.
+- Diagnosis only. No actor settings, code, provider account, or data changed; no commit/push/deployment. Next fix is to increase the actor request timeout and ensure the radar server function has enough runtime headroom, or use async Apify runs with polling. Must account for Vercel's current 60-second route maximum and profile lookup time before choosing a synchronous limit.
+
+
+## 2026-11-28 — PWA commit, push, and production deployment result
+
+- Created commit `acfb44d` (`feat(pwa): add installable Outlier Agent and radar icon`) containing the PWA, logo assets, layout metadata, and prior progress update. Pushed `main` successfully to `origin/main`; separate portfolio output and generator remained untracked.
+- Deployed a clean archive of the pushed commit to `ahl8/outlier-agent` production as `dpl_CpNiZfLvDKhmyfHfRiPq4kKEw3yw` (`outlier-agent-ft7j1pnyt-ahl8.vercel.app`). Cloud build completed and deployment reached READY. Explicit alias assignment succeeded; inspection confirmed `outlier-agent-omega.vercel.app` resolves to this deployment.
+- Unauthenticated requests to the manifest, service worker, and icon URLs returned HTTP 302 under Vercel deployment protection. Their availability to a signed-in user and browser installability have not been verified. No protection setting was changed.
+- This post-commit status entry is local and can be included in a later authorized commit. No additional commit or push was made after writing it.
 ## 2026-11-28 — Preparing PWA commit, push, and deployment
 
 - User authorized commit, push, and deployment of the PWA and logo to the new Vercel project. Confirmed local `main` matches `origin/main` at `7dbcb1f` before committing.

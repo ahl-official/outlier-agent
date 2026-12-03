@@ -6,6 +6,9 @@ const APIFY_BASE = 'https://api.apify.com/v2';
 const SEARCH_ACTOR = 'apify~instagram-search-scraper';
 const REEL_ACTOR = 'apify~instagram-reel-scraper';
 const PROFILE_ACTOR = 'apify~instagram-profile-scraper';
+const SEARCH_ACTOR_TIMEOUT_SECONDS = 40;
+const SEARCH_REQUEST_TIMEOUT_MS = (SEARCH_ACTOR_TIMEOUT_SECONDS + 2) * 1000;
+const PROFILE_LOOKUP_TIMEOUT_SECONDS = 10;
 
 interface InstagramProfileCacheEntry {
   followersCount: number;
@@ -184,7 +187,7 @@ export async function searchInstagramOutliers(options: InstagramSearchOptions): 
     return [];
   }
 
-  const runUrl = `${APIFY_BASE}/acts/${SEARCH_ACTOR}/run-sync-get-dataset-items?token=${token}&timeout=18`;
+  const runUrl = `${APIFY_BASE}/acts/${SEARCH_ACTOR}/run-sync-get-dataset-items?timeout=${SEARCH_ACTOR_TIMEOUT_SECONDS}`;
 
   const fetchReelsForSearch = async (searchTerm: string): Promise<any[]> => {
     const inputPayload = {
@@ -196,9 +199,9 @@ export async function searchInstagramOutliers(options: InstagramSearchOptions): 
     try {
       const response = await fetch(runUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(inputPayload),
-        signal: AbortSignal.timeout(20000)
+        signal: AbortSignal.timeout(SEARCH_REQUEST_TIMEOUT_MS)
       });
 
       if (!response.ok) {
@@ -271,7 +274,7 @@ export async function searchInstagramOutliers(options: InstagramSearchOptions): 
   ).slice(0, 10) as string[];
 
   const profilesMap = minFollowers > 0 && usernamesToFetch.length > 0
-    ? await getInstagramCreatorProfilesBatch(usernamesToFetch, token)
+    ? await getInstagramCreatorProfilesBatch(usernamesToFetch, token, PROFILE_LOOKUP_TIMEOUT_SECONDS)
     : new Map<string, InstagramProfileCacheEntry>();
 
   const buildCandidatesForWindow = (maxHours: number, windowTag: '48h' | '4d' | '6d' | 'evergreen'): OutlierCandidate[] => {
