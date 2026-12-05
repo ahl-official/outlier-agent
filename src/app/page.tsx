@@ -288,19 +288,18 @@ export default function HomePage() {
   // Real-time client-side filtered candidates based on active Reach Ratio & View thresholds
   const filteredCandidates = useMemo(() => {
     return radarCandidates.filter((c) => {
+      const followers = c.creator?.subscriberOrFollowerCount;
+      const hasKnownFollowers = typeof followers === 'number' && followers > 0;
       // 1. Follower reach ratio filter (Views / Followers or Subs)
-      if (minFollowerRatio > 0) {
-        const ratio = c.viewToFollowerRatio ?? (
-          c.creator?.subscriberOrFollowerCount && c.creator.subscriberOrFollowerCount > 0
-            ? c.viewCount / c.creator.subscriberOrFollowerCount
-            : 0
-        );
+      // Skip when followers are unresolved (e.g. profile lookup timed out), matching /api/radar.
+      if (minFollowerRatio > 0 && hasKnownFollowers) {
+        const ratio = c.viewToFollowerRatio ?? (c.viewCount / followers);
         if (ratio < minFollowerRatio) return false;
       }
       // 2. Minimum views threshold
       if (minViews > 0 && c.viewCount < minViews) return false;
-      // 3. Minimum creator followers threshold
-      if (minFollowers > 0 && (c.creator?.subscriberOrFollowerCount || 0) < minFollowers) return false;
+      // 3. Minimum creator followers threshold (skip when followers are unresolved)
+      if (minFollowers > 0 && hasKnownFollowers && followers < minFollowers) return false;
       // 4. Minimum multiplier threshold
       if (minMultiplier > 0 && c.outlierMultiplier < minMultiplier) return false;
       return true;
