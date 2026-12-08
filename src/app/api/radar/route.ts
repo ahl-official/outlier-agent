@@ -54,6 +54,7 @@ export async function POST(req: NextRequest) {
     const forceRefresh: boolean = !!body.forceRefresh;
 
     const candidates: OutlierCandidate[] = [];
+    const warnings: string[] = [];
     let servedFromCacheCount = 0;
 
     for (const kw of keywords.slice(0, 4)) {
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
             publishedAfterDays
           }).catch((err: any) => {
             console.error(`YouTube error for "${kw}":`, err.message);
+            warnings.push(`YouTube: ${err.message}`);
             return [];
           })
         );
@@ -106,6 +108,7 @@ export async function POST(req: NextRequest) {
             publishedAfterDays
           }).catch((err: any) => {
             console.error(`Instagram error for "${kw}":`, err.message);
+            warnings.push(`Instagram: ${err.message}`);
             return [];
           })
         );
@@ -168,7 +171,8 @@ export async function POST(req: NextRequest) {
       success: true,
       count: ranked.length,
       candidates: ranked,
-      cachedQueriesUsed: servedFromCacheCount
+      cachedQueriesUsed: servedFromCacheCount,
+      warnings: warnings.length > 0 ? warnings : undefined
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

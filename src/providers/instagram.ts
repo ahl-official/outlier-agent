@@ -207,7 +207,13 @@ export async function searchInstagramOutliers(options: InstagramSearchOptions): 
       if (!response.ok) {
         const errText = await response.text();
         console.warn(`Apify Instagram search warning for "${searchTerm}" (${response.status}): ${errText}`);
-        return [];
+        if (response.status === 402) {
+          throw new Error('Apify monthly usage limit reached (402). Top up Apify or update INSTAGRAM_API_KEY.');
+        }
+        if (response.status === 401) {
+          throw new Error('Apify token is invalid or expired (401). Update INSTAGRAM_API_KEY.');
+        }
+        throw new Error(`Apify search failed (${response.status}): ${errText.slice(0, 120)}`);
       }
 
       const items: any[] = await response.json();
@@ -219,7 +225,7 @@ export async function searchInstagramOutliers(options: InstagramSearchOptions): 
       return items.filter((it) => !it.error && (it.shortCode || it.url || it.ownerUsername || it.code));
     } catch (err: any) {
       console.warn(`Apify Instagram query error for "${searchTerm}":`, err.message);
-      return [];
+      throw err;
     }
   };
 

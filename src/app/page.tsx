@@ -915,10 +915,14 @@ export default function HomePage() {
       const data = await res.json();
       if (data.success) {
         const found = data.candidates || [];
+        const warnings: string[] = Array.isArray(data.warnings) ? data.warnings : [];
         setRadarCandidates(found);
         markCurrentBatchSeen(found);
         if (found.length > 0) {
-          showToast(`Discovered ${found.length} ranked videos for "${kw}"! 🔥`);
+          const warnSuffix = warnings.length > 0 ? ` (${warnings[0]})` : '';
+          showToast(`Discovered ${found.length} ranked videos for "${kw}"! 🔥${warnSuffix}`);
+        } else if (warnings.length > 0) {
+          showToast(`0 outliers found — ${warnings.join(' | ')}`);
         } else {
           showToast(`0 outliers found for "${kw}" ${publishedAfterDays > 0 ? `in the last ${publishedAfterDays} days` : 'at any time'}. Try lowering the view or follower filters.`);
         }
